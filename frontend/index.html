@@ -86,8 +86,12 @@
     font-family: 'IBM Plex Mono', monospace;
     font-size: 13px;
   }
+  .up{ color: var(--bull) !important; }
+  .down{ color: var(--bear) !important; }
+  .flat{ color: var(--muted) !important; }
   .tick .sym{ color: var(--text); font-weight: 600; letter-spacing: 0.02em; }
-  .tick .px{ color: var(--muted); }
+  .tick .px{ color: var(--muted); font-weight: 600; }
+  .tick .chg{ font-size: 11.5px; }
 
   /* ---------- header ---------- */
   header{
@@ -167,7 +171,9 @@
   }
   .stock-item .sym{ font-family:'IBM Plex Mono', monospace; font-weight:600; font-size: 14px; }
   .stock-item .co{ color: var(--muted); font-size: 11.5px; margin-top: 2px; }
-  .stock-item .px{ font-family:'IBM Plex Mono', monospace; font-size: 13px; color: var(--muted); }
+  .stock-item .price-col{ text-align: right; font-family:'IBM Plex Mono', monospace; }
+  .stock-item .px{ font-size: 13px; font-weight: 600; color: var(--muted); }
+  .stock-item .chg{ font-size: 11px; margin-top: 2px; }
 
   /* ---------- main panel ---------- */
   .main{ padding: 26px clamp(18px, 3vw, 32px); }
@@ -400,28 +406,49 @@ async function loadStocks(){
   if (stocks.length) selectStock(stocks[0].symbol);
 }
 
+function formatDelta(dailyReturn){
+  const r = Number(dailyReturn);
+  if (!Number.isFinite(r) || r === 0){
+    return { dirClass: 'flat', text: '0.00%' };
+  }
+  const pct = (r * 100).toFixed(2);
+  return r > 0
+    ? { dirClass: 'up', text: `▲ +${pct}%` }
+    : { dirClass: 'down', text: `▼ ${pct}%` };
+}
+
 function renderTicker(){
   const el = document.getElementById('ticker');
-  const items = stocks.concat(stocks).map(s => `
-    <span class="tick">
-      <span class="sym">${s.symbol}</span>
-      <span class="px">₹${Number(s.close).toLocaleString('en-IN')}</span>
-    </span>
-  `).join('');
+  const items = stocks.concat(stocks).map(s => {
+    const { dirClass, text } = formatDelta(s.daily_return);
+    return `
+      <span class="tick">
+        <span class="sym">${s.symbol}</span>
+        <span class="px ${dirClass}">₹${Number(s.close).toLocaleString('en-IN')}</span>
+        <span class="chg ${dirClass}">${text}</span>
+      </span>
+    `;
+  }).join('');
   el.innerHTML = items;
 }
 
 function renderStockList(){
   const el = document.getElementById('stockList');
-  el.innerHTML = stocks.map(s => `
-    <div class="stock-item ${s.symbol === activeSymbol ? 'active' : ''}" onclick="selectStock('${s.symbol}')">
-      <div>
-        <div class="sym">${s.symbol}</div>
-        <div class="co">${s.company} · ${s.sector}</div>
+  el.innerHTML = stocks.map(s => {
+    const { dirClass, text } = formatDelta(s.daily_return);
+    return `
+      <div class="stock-item ${s.symbol === activeSymbol ? 'active' : ''}" onclick="selectStock('${s.symbol}')">
+        <div>
+          <div class="sym">${s.symbol}</div>
+          <div class="co">${s.company} · ${s.sector}</div>
+        </div>
+        <div class="price-col">
+          <div class="px ${dirClass}">₹${Number(s.close).toLocaleString('en-IN')}</div>
+          <div class="chg ${dirClass}">${text}</div>
+        </div>
       </div>
-      <div class="px">₹${Number(s.close).toLocaleString('en-IN')}</div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 async function selectStock(symbol){
