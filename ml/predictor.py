@@ -37,8 +37,9 @@ def _load():
 
 def list_symbols() -> list[dict]:
     _, data = _load()
-    latest = data.sort_values("date").groupby("symbol").tail(1)
-    return latest[["symbol", "company", "sector", "close", "date"]].to_dict(orient="records")
+    latest = data.sort_values("date").groupby("symbol").tail(1).copy()
+    latest["daily_return"] = latest["daily_return"].fillna(0.0)
+    return latest[["symbol", "company", "sector", "close", "date", "daily_return"]].to_dict(orient="records")
 
 
 def get_latest_row(symbol: str) -> pd.Series:
