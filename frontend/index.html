@@ -9,30 +9,61 @@
 <style>
   :root{
     --bg: #090b0f;
+    --bg-glow: #101828;
+    --ticker-bg: #0c0f15;
     --panel: #10141b;
     --panel-2: #151a22;
     --line: #232a35;
     --text: #e7ecf3;
+    --text-soft: #d7dee8;
     --muted: #7c8798;
     --bull: #35d68f;
     --bear: #ff5c6a;
     --neutral: #f2b544;
     --accent: #4fa3ff;
+    --accent-fg: #06121f;
+    --accent-fill: rgba(79,163,255,0.08);
+    --bar-fill: rgba(79,163,255,0.55);
+    --chart-grid: rgba(124, 135, 152, 0.2);
+    --chart-axis: rgba(124, 135, 152, 0.5);
+    --scheme: dark;
+  }
+  :root[data-theme="light"]{
+    --bg: #f4f6fa;
+    --bg-glow: #e4ecf8;
+    --ticker-bg: #ffffff;
+    --panel: #ffffff;
+    --panel-2: #f8fafd;
+    --line: #dce3ee;
+    --text: #111827;
+    --text-soft: #334155;
+    --muted: #5b677a;
+    --bull: #15995d;
+    --bear: #dc3545;
+    --neutral: #c9830b;
+    --accent: #2563eb;
+    --accent-fg: #ffffff;
+    --accent-fill: rgba(37,99,235,0.10);
+    --bar-fill: rgba(37,99,235,0.50);
+    --chart-grid: rgba(91, 103, 122, 0.18);
+    --chart-axis: rgba(91, 103, 122, 0.45);
+    --scheme: light;
   }
   *{ box-sizing: border-box; }
   html,body{ margin:0; padding:0; }
   body{
-    background: radial-gradient(1200px 600px at 80% -10%, #101828 0%, var(--bg) 55%);
+    background: radial-gradient(1200px 600px at 80% -10%, var(--bg-glow) 0%, var(--bg) 55%);
     color: var(--text);
     font-family: 'Inter', sans-serif;
     min-height: 100vh;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
   .mono{ font-family: 'IBM Plex Mono', monospace; }
 
   /* ---------- ticker tape ---------- */
   .ticker-wrap{
     border-bottom: 1px solid var(--line);
-    background: #0c0f15;
+    background: var(--ticker-bg);
     overflow: hidden;
     white-space: nowrap;
     padding: 10px 0;
@@ -61,6 +92,28 @@
   /* ---------- header ---------- */
   header{
     padding: 28px clamp(20px, 4vw, 56px) 8px;
+  }
+  .header-row{
+    display:flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .theme-toggle{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .theme-toggle:hover{
+    border-color: var(--accent);
+    color: var(--accent);
   }
   .brand{
     display:flex; align-items:baseline; gap: 14px;
@@ -163,7 +216,7 @@
   .range-field input[type="date"]{
     background: var(--panel); border: 1px solid var(--line); border-radius: 7px;
     padding: 8px 10px; color: var(--text); font-family: 'IBM Plex Mono', monospace;
-    font-size: 12.5px; color-scheme: dark;
+    font-size: 12.5px; color-scheme: var(--scheme);
   }
   .range-field input[type="date"]:focus{ outline: none; border-color: var(--accent); }
   .range-presets{ display:flex; gap: 6px; }
@@ -223,7 +276,7 @@
     padding: 16px 18px;
     font-size: 14px;
     line-height: 1.6;
-    color: #d7dee8;
+    color: var(--text-soft);
   }
   .explain .eyebrow{
     font-family:'IBM Plex Mono', monospace; font-size: 11px; color: var(--accent);
@@ -250,7 +303,7 @@
   }
   .chat-input input:focus{ outline: none; border-color: var(--accent); }
   .chat-input button{
-    background: var(--accent); color: #06121f; border: none; border-radius: 8px;
+    background: var(--accent); color: var(--accent-fg); border: none; border-radius: 8px;
     padding: 0 18px; font-weight: 700; font-size: 13.5px; cursor: pointer;
   }
   .chat-input button:disabled{ opacity: 0.5; cursor: default; }
@@ -266,9 +319,15 @@
   </div>
 
   <header>
-    <div class="brand">
-      <span class="mark">STOCK<span class="dot">·</span>SENSE</span>
-      <span class="tag">trend terminal</span>
+    <div class="header-row">
+      <div class="brand">
+        <span class="mark">STOCK<span class="dot">·</span>SENSE</span>
+        <span class="tag">trend terminal</span>
+      </div>
+      <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Toggle light or dark mode">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
     </div>
     <p class="sub">Historical price patterns run through a Random Forest classifier, translated into a plain-language investment insight — not a promise, a probability.</p>
   </header>
@@ -292,7 +351,46 @@ let activeSymbol = null;
 let currentPrediction = null;
 let priceChart = null;
 let volumeChart = null;
+let lastPoints = null;
 let availableRange = { start: null, end: null };
+
+function getThemeColors(){
+  const styles = getComputedStyle(document.documentElement);
+  const read = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
+  return {
+    muted: read('--muted', '#7c8798'),
+    textSoft: read('--text-soft', '#d7dee8'),
+    accent: read('--accent', '#4fa3ff'),
+    accentFill: read('--accent-fill', 'rgba(79,163,255,0.08)'),
+    barFill: read('--bar-fill', 'rgba(79,163,255,0.55)'),
+    bull: read('--bull', '#35d68f'),
+    neutral: read('--neutral', '#f2b544'),
+    grid: read('--chart-grid', 'rgba(124, 135, 152, 0.2)'),
+    axis: read('--chart-axis', 'rgba(124, 135, 152, 0.5)'),
+  };
+}
+
+function applyTheme(theme){
+  const isLight = theme === 'light';
+  if (isLight){
+    document.documentElement.setAttribute('data-theme', 'light');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  localStorage.setItem('stocksense-theme', isLight ? 'light' : 'dark');
+  const icon = document.getElementById('themeIcon');
+  const label = document.getElementById('themeLabel');
+  if (icon) icon.textContent = isLight ? '🌙' : '☀️';
+  if (label) label.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+  if (lastPoints) renderCharts(lastPoints);
+}
+
+function toggleTheme(){
+  const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  applyTheme(current === 'light' ? 'dark' : 'light');
+}
+
+applyTheme(localStorage.getItem('stocksense-theme') || 'dark');
 
 async function loadStocks(){
   const res = await fetch(`${API}/stocks`);
@@ -510,10 +608,11 @@ function drawLineChart(canvasId, labels, datasets, title) {
   const yMin = min - yPad;
   const yMax = max + yPad;
 
+  const t = getThemeColors();
   ctx.clearRect(0, 0, width, height);
-  ctx.strokeStyle = 'rgba(124, 135, 152, 0.2)';
+  ctx.strokeStyle = t.grid;
   ctx.lineWidth = 1;
-  ctx.fillStyle = '#7c8798';
+  ctx.fillStyle = t.muted;
   ctx.font = '11px Inter, sans-serif';
 
   for (let i = 0; i <= 5; i++) {
@@ -557,7 +656,7 @@ function drawLineChart(canvasId, labels, datasets, title) {
     }
   });
 
-  ctx.strokeStyle = 'rgba(124, 135, 152, 0.5)';
+  ctx.strokeStyle = t.axis;
   ctx.beginPath();
   ctx.moveTo(left, top);
   ctx.lineTo(left, height - bottom);
@@ -565,7 +664,7 @@ function drawLineChart(canvasId, labels, datasets, title) {
   ctx.stroke();
 
   if (title) {
-    ctx.fillStyle = '#7c8798';
+    ctx.fillStyle = t.muted;
     ctx.font = '700 11px Inter, sans-serif';
     ctx.fillText(title, left, 12);
   }
@@ -573,16 +672,16 @@ function drawLineChart(canvasId, labels, datasets, title) {
   const legendY = 12;
   const legendX = width - 150;
   const legendItems = [
-    { label: 'Close', color: '#4fa3ff' },
-    { label: 'SMA5', color: '#35d68f' },
-    { label: 'SMA10', color: '#f2b544' },
+    { label: 'Close', color: t.accent },
+    { label: 'SMA5', color: t.bull },
+    { label: 'SMA10', color: t.neutral },
   ];
 
   legendItems.forEach((item, index) => {
     const x = legendX + (index * 78);
     ctx.fillStyle = item.color;
     ctx.fillRect(x, legendY, 10, 2);
-    ctx.fillStyle = '#d7dee8';
+    ctx.fillStyle = t.textSoft;
     ctx.font = '10px Inter, sans-serif';
     ctx.fillText(item.label, x + 14, legendY + 4);
   });
@@ -599,10 +698,11 @@ function drawBarChart(canvasId, labels, values) {
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
 
+  const t = getThemeColors();
   const max = Math.max(...values, 1);
   ctx.clearRect(0, 0, width, height);
-  ctx.strokeStyle = 'rgba(124, 135, 152, 0.2)';
-  ctx.fillStyle = '#7c8798';
+  ctx.strokeStyle = t.grid;
+  ctx.fillStyle = t.muted;
   ctx.font = '11px Inter, sans-serif';
 
   for (let i = 0; i <= 4; i++) {
@@ -618,11 +718,11 @@ function drawBarChart(canvasId, labels, values) {
     const x = left + (index * plotWidth) / values.length + (plotWidth / values.length - barWidth) / 2;
     const barHeight = (value / max) * plotHeight;
     const y = height - bottom - barHeight;
-    ctx.fillStyle = 'rgba(79,163,255,0.55)';
+    ctx.fillStyle = t.barFill;
     ctx.fillRect(x, y, barWidth, barHeight);
   });
 
-  ctx.strokeStyle = 'rgba(124, 135, 152, 0.5)';
+  ctx.strokeStyle = t.axis;
   ctx.beginPath();
   ctx.moveTo(left, top);
   ctx.lineTo(left, height - bottom);
@@ -640,7 +740,9 @@ function drawBarChart(canvasId, labels, values) {
 
 function renderCharts(points){
   if (!points || !points.length) return;
+  lastPoints = points;
 
+  const t = getThemeColors();
   const labels = points.map(p => p.date);
   const close = points.map(p => Number(p.close));
   const sma5 = points.map(p => Number(p.sma5));
@@ -648,9 +750,9 @@ function renderCharts(points){
   const volume = points.map(p => Number(p.volume));
 
   drawLineChart('priceChart', labels, [
-    { values: close, color: '#4fa3ff', fill: 'rgba(79,163,255,0.08)', width: 2 },
-    { values: sma5, color: '#35d68f', width: 1.5, dash: [6, 4] },
-    { values: sma10, color: '#f2b544', width: 1.5, dash: [6, 4] },
+    { values: close, color: t.accent, fill: t.accentFill, width: 2 },
+    { values: sma5, color: t.bull, width: 1.5, dash: [6, 4] },
+    { values: sma10, color: t.neutral, width: 1.5, dash: [6, 4] },
   ], 'Price · SMA5 · SMA10');
 
   drawBarChart('volumeChart', labels, volume);
