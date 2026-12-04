@@ -54,7 +54,7 @@ def run_evaluation():
     print("STOCKSENSE GENERATIVE AI FEATURES - EVALUATION")
     print("=" * 70)
 
-    symbols = [s["symbol"] for s in list_symbols()]
+    symbols = [s["symbol"] for s in list_symbols(live=False)]
 
     # --- Assistant / explanation evaluation ---
     coverages, lengths = [], []

@@ -40,7 +40,7 @@ class ParsedQuery:
 
 
 def _known_symbols() -> list[str]:
-    return [s["symbol"] for s in list_symbols()]
+    return [s["symbol"] for s in list_symbols(live=False)]
 
 
 def parse_query(message: str) -> ParsedQuery:
