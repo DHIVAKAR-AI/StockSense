@@ -19,9 +19,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from ai.insight_generator import build_explanation, build_insight_summary, build_verdict, parse_query
-from backend.schemas import AssistantQueryRequest
-from ml.predictor import list_symbols, predict_trend
+from backend.schemas import AddStockRequest, AssistantQueryRequest
+from ml.predictor import list_symbols, predict_trend, reload_data
 from ml.preprocessing import PROCESSED_PATH
+from scripts.nse_data import (
+    add_or_update_stock,
+    fetch_company_terminal,
+    fetch_intraday_points,
+    fetch_live_quotes,
+    refresh_all_stocks,
+    search_nse_equities,
+)
 
 app = FastAPI(
     title="StockSense API",
@@ -39,9 +47,45 @@ app.add_middleware(
 
 
 @app.get("/stocks")
-def get_stocks():
-    """List all tracked stocks with their latest close price."""
-    return list_symbols()
+def get_stocks(refresh: bool = False):
+    """List all tracked stocks with live NSE close price and daily return."""
+    return list_symbols(live=True, force_refresh=refresh)
+
+
+@app.get("/nse/search")
+def search_nse(q: str = Query("", description="Symbol or company name prefix")):
+    """Search across all official NSE-listed companies (EQUITY_L.csv)."""
+    return search_nse_equities(q, limit=15)
+
+
+@app.post("/stocks/add")
+def add_stock(req: AddStockRequest):
+    """Add any NSE-listed company using real NSE historical OHLCV data."""
+    try:
+        added = add_or_update_stock(req.symbol)
+    except KeyError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to add stock: {e}")
+
+    reload_data()
+    return added
+
+
+@app.post("/stocks/refresh")
+def refresh_stocks():
+    """Refresh live NSE historical data for all currently tracked stocks."""
+    symbols = [s["symbol"] for s in list_symbols(live=False)]
+    rows = refresh_all_stocks(symbols)
+    reload_data()
+    return {"refreshed_stocks": len(symbols), "total_rows": rows}
+
+
+@app.get("/quote/{symbol}")
+def get_company_quote(symbol: str, refresh: bool = False):
+    """NSE-style live company quote, trade/price/security info, shareholding, financials, and peers."""
+    tracked = [s["symbol"] for s in list_symbols(live=False)]
+    return fetch_company_terminal(symbol, tracked_symbols=tracked, force=refresh)
 
 
 @app.get("/predict/{symbol}")
@@ -75,12 +119,25 @@ def get_history(
     symbol: str,
     start: date | None = Query(None, description="YYYY-MM-DD, inclusive"),
     end: date | None = Query(None, description="YYYY-MM-DD, inclusive"),
+    range: str | None = Query(None, description="Optional preset such as '1D' for intraday"),
 ):
     """
     Historical OHLCV + indicator series for charting, optionally filtered
-    to a date range. Powers the dashboard's price/volume charts and the
-    'view stocks within a certain time period' feature.
+    to a date range or '1D' intraday mode.
     """
+    if range and range.upper() == "1D":
+        points = fetch_intraday_points(symbol)
+        if not points:
+            raise HTTPException(status_code=404, detail=f"Intraday NSE data unavailable for '{symbol}'")
+        today_str = date.today().isoformat()
+        return {
+            "symbol": symbol.upper(),
+            "intraday": True,
+            "available_start": today_str,
+            "available_end": today_str,
+            "points": points,
+        }
+
     if not os.path.exists(PROCESSED_PATH):
         raise HTTPException(status_code=503, detail="Processed dataset not found. Run the ML pipeline first.")
 
@@ -101,14 +158,36 @@ def get_history(
     columns = ["date", "open", "high", "low", "close", "volume", "sma5", "sma10", "rsi14", "trend"]
     rows = rows[columns].copy()
     rows["date"] = rows["date"].dt.strftime("%Y-%m-%d")
+    points = rows.to_dict(orient="records")
+
+    # Append latest live NSE session bar when showing up to the latest available date
+    if end is None or end >= date.today():
+        live_q = fetch_live_quotes([symbol]).get(symbol.upper())
+        if live_q and points and live_q["date"] > points[-1]["date"]:
+            last_p = points[-1]
+            points.append(
+                {
+                    "date": live_q["date"],
+                    "open": live_q["open"],
+                    "high": live_q["high"],
+                    "low": live_q["low"],
+                    "close": live_q["close"],
+                    "volume": live_q["volume"],
+                    "sma5": last_p["sma5"],
+                    "sma10": last_p["sma10"],
+                    "rsi14": last_p["rsi14"],
+                    "trend": last_p["trend"],
+                }
+            )
 
     full_range = df[df["symbol"].str.upper() == symbol.upper()]["date"]
 
     return {
         "symbol": symbol.upper(),
+        "intraday": False,
         "available_start": full_range.min().strftime("%Y-%m-%d"),
-        "available_end": full_range.max().strftime("%Y-%m-%d"),
-        "points": rows.to_dict(orient="records"),
+        "available_end": points[-1]["date"] if points else full_range.max().strftime("%Y-%m-%d"),
+        "points": points,
     }
 
 
