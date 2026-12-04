@@ -155,7 +155,45 @@
     border-radius: 10px;
   }
 
-  /* ---------- stock list ---------- */
+  /* ---------- stock list & NSE search ---------- */
+  .sidebar-tools{
+    padding: 12px 12px 10px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .add-row{
+    display: flex; gap: 6px;
+  }
+  .add-row input{
+    flex: 1; min-width: 0;
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px;
+    padding: 8px 10px; color: var(--text); font-size: 12.5px;
+    font-family: 'Inter', sans-serif;
+  }
+  .add-row input:focus{ outline: none; border-color: var(--accent); }
+  .add-row button{
+    background: var(--accent); color: var(--accent-fg); border: none; border-radius: 7px;
+    padding: 0 11px; font-weight: 600; font-size: 12px; cursor: pointer;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .add-row button:disabled{ opacity: 0.5; cursor: default; }
+  .search-results{
+    margin-top: 6px; max-height: 220px; overflow-y: auto;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--panel); display: none;
+  }
+  .search-results.open{ display: block; }
+  .search-opt{
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 12px;
+    cursor: pointer;
+  }
+  .search-opt:last-child{ border-bottom: none; }
+  .search-opt:hover{ background: rgba(79,163,255,0.08); }
+  .search-opt .s-sym{ font-family:'IBM Plex Mono', monospace; font-weight: 600; }
+  .search-opt .s-name{ color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+  .search-opt .s-tag{ font-family:'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--accent); font-weight: 600; }
+  .add-status{ font-size: 11px; color: var(--muted); margin-top: 6px; min-height: 14px; }
   .stock-list{ padding: 6px; max-height: 640px; overflow-y: auto; }
   .stock-item{
     display:flex; justify-content: space-between; align-items:center;
@@ -180,6 +218,91 @@
   .main-head{ display:flex; justify-content: space-between; align-items:flex-start; flex-wrap: wrap; gap: 14px; }
   .main-head h2{ margin:0; font-family:'IBM Plex Mono', monospace; font-size: 22px; }
   .main-head .co-line{ color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .head-right{ display:flex; align-items:center; gap: 12px; flex-wrap: wrap; }
+  .live-px-box{ text-align: right; font-family:'IBM Plex Mono', monospace; }
+  .live-px-box .ltp{ font-size: 20px; font-weight: 700; }
+  .live-px-box .chg-line{ font-size: 12px; margin-top: 2px; }
+  .header-actions{ display:flex; align-items:center; gap: 10px; flex-wrap: wrap; }
+  .live-pill{
+    display:inline-flex; align-items:center; gap: 6px;
+    font-family:'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--bull);
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: 999px; padding: 6px 12px;
+  }
+  .live-dot{
+    width: 7px; height: 7px; border-radius: 50%; background: var(--bull);
+    display: inline-block;
+  }
+
+  /* ---------- NSE terminal sections ---------- */
+  .nse-section{ margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .nse-section-title{
+    font-family:'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;
+    display:flex; justify-content: space-between; align-items: center;
+  }
+  .info-grid{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .info-card{
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .info-card h4{
+    margin: 0 0 10px; font-family:'IBM Plex Mono', monospace; font-size: 11.5px;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .kv-row{
+    display:flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px;
+  }
+  .kv-row:last-child{ border-bottom: none; }
+  .kv-row .k{ color: var(--muted); }
+  .kv-row .v{ font-family:'IBM Plex Mono', monospace; font-weight: 600; text-align: right; }
+
+  .analytics-grid{
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px; margin-top: 16px;
+  }
+  .subchart-card{
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .subchart-card h4{
+    margin: 0 0 10px; font-family:'IBM Plex Mono', monospace; font-size: 11.5px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .share-wrap{ display:flex; align-items:center; gap: 18px; flex-wrap: wrap; }
+  .share-wrap canvas{ width: 150px; height: 150px; flex-shrink: 0; }
+  .share-legend{ flex:1; min-width: 150px; font-size: 12.5px; }
+  .share-item{ display:flex; justify-content: space-between; align-items:center; padding: 5px 0; }
+  .share-dot{ width: 9px; height: 9px; border-radius: 50%; display:inline-block; margin-right: 7px; }
+  .fin-canvas{ display:block; width: 100%; height: 170px; }
+
+  .peer-table-wrap{
+    overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+    margin-top: 16px;
+  }
+  .peer-table{
+    width: 100%; border-collapse: collapse; font-size: 12.5px;
+  }
+  .peer-table th, .peer-table td{
+    padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+  }
+  .peer-table th:first-child, .peer-table td:first-child,
+  .peer-table th:nth-child(2), .peer-table td:nth-child(2){
+    text-align: left; font-family:'Inter', sans-serif;
+  }
+  .peer-table td:first-child{ font-family:'IBM Plex Mono', monospace; font-weight: 600; }
+  .peer-table th{
+    font-family:'IBM Plex Mono', monospace; font-size: 10.5px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted); background: var(--panel-2);
+  }
+  .peer-table tbody tr{ cursor: pointer; }
+  .peer-table tbody tr:hover{ background: rgba(79,163,255,0.07); }
+  .peer-table tbody tr.current-peer{ background: rgba(79,163,255,0.10); }
 
   .badge{
     font-family:'IBM Plex Mono', monospace;
@@ -330,16 +453,31 @@
         <span class="mark">STOCK<span class="dot">·</span>SENSE</span>
         <span class="tag">trend terminal</span>
       </div>
-      <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Toggle light or dark mode">
-        <span id="themeIcon">🌙</span>
-        <span id="themeLabel">Dark Mode</span>
-      </button>
+      <div class="header-actions">
+        <span class="live-pill" id="liveBadge"><span class="live-dot"></span> NSE Live</span>
+        <button class="theme-toggle" id="refreshBtn" type="button" onclick="refreshLiveData()" title="Fetch latest NSE prices">
+          <span>↻</span>
+          <span>Refresh NSE</span>
+        </button>
+        <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Toggle light or dark mode">
+          <span id="themeIcon">🌙</span>
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
     </div>
-    <p class="sub">Historical price patterns run through a Random Forest classifier, translated into a plain-language investment insight — not a promise, a probability.</p>
+    <p class="sub">Real NSE India historical &amp; live market data run through a Random Forest classifier, translated into plain-language investment insights and company fundamentals.</p>
   </header>
 
   <div class="layout">
     <aside class="panel">
+      <div class="sidebar-tools">
+        <div class="add-row">
+          <input id="nseSearchInput" type="text" placeholder="Search/Add NSE stock (e.g. ZOMATO)…" oninput="onNseSearchInput()" onkeydown="if(event.key==='Enter') addSearchedStock()" autocomplete="off"/>
+          <button id="addStockBtn" type="button" onclick="addSearchedStock()">+ Add</button>
+        </div>
+        <div class="search-results" id="nseSearchResults"></div>
+        <div class="add-status" id="addStatus"></div>
+      </div>
       <div class="stock-list" id="stockList">
         <div class="loading">Loading stocks…</div>
       </div>
@@ -358,6 +496,8 @@ let currentPrediction = null;
 let priceChart = null;
 let volumeChart = null;
 let lastPoints = null;
+let lastTerminal = null;
+let searchTimer = null;
 let availableRange = { start: null, end: null };
 
 function getThemeColors(){
@@ -391,6 +531,7 @@ function applyTheme(theme, persist = false){
   if (icon) icon.textContent = isDark ? '☀️' : '🌙';
   if (label) label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
   if (lastPoints) renderCharts(lastPoints);
+  if (lastTerminal) renderTerminalCharts(lastTerminal);
 }
 
 function toggleTheme(){
@@ -400,12 +541,114 @@ function toggleTheme(){
 
 applyTheme(localStorage.getItem('stocksense-user-theme') || 'light');
 
-async function loadStocks(){
-  const res = await fetch(`${API}/stocks`);
+async function loadStocks(forceRefresh = false){
+  const res = await fetch(`${API}/stocks${forceRefresh ? '?refresh=true' : ''}`);
   stocks = await res.json();
   renderTicker();
   renderStockList();
-  if (stocks.length) selectStock(stocks[0].symbol);
+  if (stocks.length && !activeSymbol){
+    selectStock(stocks[0].symbol);
+  }
+}
+
+async function refreshLiveData(){
+  const btn = document.getElementById('refreshBtn');
+  if (btn) btn.disabled = true;
+  try{
+    await fetch(`${API}/stocks/refresh`, { method: 'POST' });
+    await loadStocks(true);
+    if (activeSymbol) await selectStock(activeSymbol, true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function onNseSearchInput(){
+  clearTimeout(searchTimer);
+  const input = document.getElementById('nseSearchInput');
+  const box = document.getElementById('nseSearchResults');
+  const q = input.value.trim();
+  if (!q){
+    box.classList.remove('open');
+    box.innerHTML = '';
+    return;
+  }
+  searchTimer = setTimeout(async () => {
+    const res = await fetch(`${API}/nse/search?q=${encodeURIComponent(q)}`);
+    const matches = await res.json();
+    const trackedSet = new Set(stocks.map(s => s.symbol.toUpperCase()));
+    if (!matches.length){
+      box.innerHTML = '<div class="search-opt"><span class="s-name">No matching NSE symbol</span></div>';
+    } else {
+      box.innerHTML = matches.map(m => {
+        const exists = trackedSet.has(m.symbol.toUpperCase());
+        return `
+          <div class="search-opt" onclick="pickNseResult('${m.symbol}', ${exists})">
+            <div>
+              <div class="s-sym">${escapeHtml(m.symbol)}</div>
+              <div class="s-name">${escapeHtml(m.company)}</div>
+            </div>
+            <span class="s-tag">${exists ? 'Open' : '+ Add'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+    box.classList.add('open');
+  }, 220);
+}
+
+async function pickNseResult(symbol, exists){
+  const box = document.getElementById('nseSearchResults');
+  const input = document.getElementById('nseSearchInput');
+  box.classList.remove('open');
+  if (exists){
+    input.value = '';
+    selectStock(symbol);
+    return;
+  }
+  input.value = symbol;
+  await addSearchedStock();
+}
+
+async function addSearchedStock(){
+  const input = document.getElementById('nseSearchInput');
+  const btn = document.getElementById('addStockBtn');
+  const status = document.getElementById('addStatus');
+  const box = document.getElementById('nseSearchResults');
+  const sym = input.value.trim().toUpperCase();
+  if (!sym) return;
+
+  const existing = stocks.find(s => s.symbol.toUpperCase() === sym);
+  if (existing){
+    box.classList.remove('open');
+    input.value = '';
+    selectStock(existing.symbol);
+    return;
+  }
+
+  btn.disabled = true;
+  status.textContent = `Fetching NSE data for ${sym}…`;
+  box.classList.remove('open');
+  try{
+    const res = await fetch(`${API}/stocks/add`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ symbol: sym }),
+    });
+    const payload = await res.json();
+    if (!res.ok){
+      status.textContent = payload.detail || `Could not add ${sym}`;
+      return;
+    }
+    input.value = '';
+    status.textContent = `Added ${payload.symbol} (${payload.rows} NSE days)`;
+    await loadStocks(true);
+    await selectStock(payload.symbol, true);
+  } catch (err){
+    status.textContent = `Error adding ${sym}`;
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function formatDelta(dailyReturn){
@@ -453,30 +696,48 @@ function renderStockList(){
   }).join('');
 }
 
-async function selectStock(symbol){
+async function selectStock(symbol, forceRefresh = false){
   activeSymbol = symbol;
   renderStockList();
-  document.getElementById('mainPanel').innerHTML = '<div class="loading">Running the model…</div>';
+  document.getElementById('mainPanel').innerHTML = '<div class="loading">Loading live NSE data &amp; running model…</div>';
 
-  const res = await fetch(`${API}/insight/${symbol}`);
-  const data = await res.json();
-  currentPrediction = data.prediction;
-  renderMain(data);
+  const [insightRes, histRes, quoteRes] = await Promise.all([
+    fetch(`${API}/insight/${symbol}`).then(r => r.json()),
+    fetch(`${API}/history/${symbol}`).then(r => r.json()),
+    fetch(`${API}/quote/${symbol}${forceRefresh ? '?refresh=true' : ''}`).then(r => r.json()).catch(() => null),
+  ]);
 
-  // full-range history first, to learn the available date bounds
-  const hist = await fetch(`${API}/history/${symbol}`).then(r => r.json());
-  availableRange = { start: hist.available_start, end: hist.available_end };
+  currentPrediction = insightRes.prediction;
+  renderMain(insightRes, quoteRes);
+
+  availableRange = { start: histRes.available_start, end: histRes.available_end };
   setupRangeControls();
-  renderCharts(hist.points);
+  renderCharts(histRes.points);
+
+  if (quoteRes){
+    lastTerminal = quoteRes;
+    renderNseTerminal(quoteRes);
+  }
 }
 
-function renderMain(data){
+function renderMain(data, terminal){
   const p = data.prediction;
   const v = data.verdict;
   const probs = p.class_probabilities;
   const bear = (probs.Bearish || 0) * 100;
   const neutral = (probs.Neutral || 0) * 100;
   const bull = (probs.Bullish || 0) * 100;
+
+  const stockMeta = stocks.find(s => s.symbol === p.symbol) || {};
+  const q = terminal && terminal.quote ? terminal.quote : null;
+  const ltp = q && q.last_price != null ? q.last_price : stockMeta.close;
+  const pct = q && q.pct_change != null ? q.pct_change : (stockMeta.daily_return != null ? stockMeta.daily_return * 100 : null);
+  const chg = q && q.change != null ? q.change : null;
+  const dirClass = pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat';
+  const arrow = pct > 0 ? '▲ +' : pct < 0 ? '▼ ' : '';
+  const chgText = pct != null
+    ? `${arrow}${chg != null ? `${chg > 0 ? '+' : ''}${chg.toFixed(2)} ` : ''}(${pct > 0 ? '+' : ''}${Number(pct).toFixed(2)}%)`
+    : '';
 
   const importances = Object.entries(p.feature_importances)
     .sort((a,b) => b[1]-a[1]).slice(0,4);
@@ -486,9 +747,17 @@ function renderMain(data){
     <div class="main-head">
       <div>
         <h2>${p.symbol} <span style="color:var(--muted); font-weight:400; font-size:15px;">· ${p.company}</span></h2>
-        <div class="co-line">${p.sector} · as of ${p.as_of_date} · ${p.horizon_days}-day outlook</div>
+        <div class="co-line">${p.sector} · NSE India · as of ${q ? q.as_of : p.as_of_date} · ${p.horizon_days}-day outlook</div>
       </div>
-      <span class="badge ${p.trend}">${p.trend} · ${(p.confidence*100).toFixed(0)}%</span>
+      <div class="head-right">
+        ${ltp != null ? `
+          <div class="live-px-box">
+            <div class="ltp ${dirClass}">₹${Number(ltp).toLocaleString('en-IN')}</div>
+            <div class="chg-line ${dirClass}">${chgText}</div>
+          </div>
+        ` : ''}
+        <span class="badge ${p.trend}">${p.trend} · ${(p.confidence*100).toFixed(0)}%</span>
+      </div>
     </div>
 
     <div class="verdict ${v.action}">
@@ -539,9 +808,12 @@ function renderMain(data){
         <input type="date" id="rangeEnd" onchange="applyRange()"/>
       </div>
       <div class="range-presets" id="rangePresets">
+        <button onclick="setPreset('1D')">1D</button>
+        <button onclick="setPreset(7)">1W</button>
         <button onclick="setPreset(30)">1M</button>
         <button onclick="setPreset(90)">3M</button>
         <button onclick="setPreset(180)">6M</button>
+        <button onclick="setPreset(365)">1Y</button>
         <button onclick="setPreset('all')" class="active">All</button>
       </div>
     </div>
@@ -553,6 +825,10 @@ function renderMain(data){
     <div class="chart-card volume">
       <div class="chart-title">Trading Volume</div>
       <canvas id="volumeChart"></canvas>
+    </div>
+
+    <div class="nse-section" id="nseTerminalSection">
+      <div class="loading">Loading NSE trade, valuation, shareholding, financials &amp; peer data…</div>
     </div>
 
     <div class="assistant">
@@ -579,11 +855,21 @@ function setupRangeControls(){
   endInput.value = availableRange.end;
 }
 
-function setPreset(days){
+async function setPreset(days){
   const endInput = document.getElementById('rangeEnd');
   const startInput = document.getElementById('rangeStart');
   document.querySelectorAll('#rangePresets button').forEach(b => b.classList.remove('active'));
   event.target.classList.add('active');
+
+  if (days === '1D'){
+    const res = await fetch(`${API}/history/${activeSymbol}?range=1D`);
+    if (res.ok){
+      const hist = await res.json();
+      renderCharts(hist.points);
+      return;
+    }
+    days = 7;
+  }
 
   if (days === 'all'){
     startInput.value = availableRange.start;
@@ -655,10 +941,10 @@ function drawLineChart(canvasId, labels, datasets, title) {
     ctx.fillText(value.toFixed(0), 8, y + 4);
   }
 
-  const xStep = labels.length > 1 ? plotWidth / (labels.length - 1) : plotWidth;
+  const fmtLabel = s => (s.length > 5 && s.includes('-') ? s.slice(5) : s);
   for (let i = 0; i < labels.length; i += Math.max(1, Math.ceil(labels.length / 8))) {
     const x = left + (i * plotWidth) / Math.max(1, labels.length - 1);
-    ctx.fillText(labels[i].slice(5), x - 16, height - 8);
+    ctx.fillText(fmtLabel(labels[i]), x - 16, height - 8);
   }
 
   datasets.forEach((ds) => {
@@ -765,10 +1051,11 @@ function drawBarChart(canvasId, labels, values) {
   ctx.stroke();
 
   if (labels.length > 0) {
+    const fmtLabel = s => (s.length > 5 && s.includes('-') ? s.slice(5) : s);
     const step = Math.max(1, Math.ceil(labels.length / 8));
     for (let i = 0; i < labels.length; i += step) {
       const x = left + (i * plotWidth) / Math.max(1, labels.length - 1);
-      ctx.fillText(labels[i].slice(5), x - 11, height - 8);
+      ctx.fillText(fmtLabel(labels[i]), x - 11, height - 8);
     }
   }
 }
@@ -826,11 +1113,202 @@ function escapeHtml(str){
   return d.innerHTML;
 }
 
+function fmtVal(val, prefix = '', suffix = ''){
+  if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+  return `${prefix}${Number(val).toLocaleString('en-IN')}${suffix}`;
+}
+
+function renderNseTerminal(term){
+  const el = document.getElementById('nseTerminalSection');
+  if (!el || !term) return;
+  const q = term.quote || {};
+  const pi = term.price_info || {};
+  const si = term.security_info || {};
+  const sh = term.shareholding || {};
+  const peers = term.peers || [];
+
+  el.innerHTML = `
+    <div class="nse-section-title">
+      <span>NSE Equity Profile · ${escapeHtml(term.symbol)}</span>
+      <span>Source: ${escapeHtml(term.source || 'NSE India')}</span>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <h4>Trade Information</h4>
+        <div class="kv-row"><span class="k">Open</span><span class="v">${fmtVal(q.open, '₹')}</span></div>
+        <div class="kv-row"><span class="k">Day High / Low</span><span class="v">${fmtVal(q.high, '₹')} / ${fmtVal(q.low, '₹')}</span></div>
+        <div class="kv-row"><span class="k">Previous Close</span><span class="v">${fmtVal(q.previous_close, '₹')}</span></div>
+        <div class="kv-row"><span class="k">VWAP (est.)</span><span class="v">${fmtVal(q.vwap, '₹')}</span></div>
+        <div class="kv-row"><span class="k">Traded Volume</span><span class="v">${fmtVal(q.volume)}</span></div>
+        <div class="kv-row"><span class="k">Traded Value</span><span class="v">${fmtVal(q.traded_value_cr, '₹', ' Cr')}</span></div>
+      </div>
+
+      <div class="info-card">
+        <h4>Price &amp; Valuation</h4>
+        <div class="kv-row"><span class="k">Market Cap</span><span class="v">${fmtVal(pi.market_cap_cr, '₹', ' Cr')}</span></div>
+        <div class="kv-row"><span class="k">52W High</span><span class="v">${fmtVal(pi.week_52_high, '₹')}</span></div>
+        <div class="kv-row"><span class="k">52W Low</span><span class="v">${fmtVal(pi.week_52_low, '₹')}</span></div>
+        <div class="kv-row"><span class="k">Trailing P/E</span><span class="v">${fmtVal(pi.trailing_pe)}</span></div>
+        <div class="kv-row"><span class="k">Price / Book</span><span class="v">${fmtVal(pi.price_to_book)}</span></div>
+        <div class="kv-row"><span class="k">Avg Volume</span><span class="v">${fmtVal(pi.avg_volume)}</span></div>
+      </div>
+
+      <div class="info-card">
+        <h4>Securities Information</h4>
+        <div class="kv-row"><span class="k">Symbol / Series</span><span class="v">${escapeHtml(si.symbol || term.symbol)} · ${escapeHtml(si.series || 'EQ')}</span></div>
+        <div class="kv-row"><span class="k">ISIN</span><span class="v">${escapeHtml(si.isin || '—')}</span></div>
+        <div class="kv-row"><span class="k">Listing Date</span><span class="v">${escapeHtml(si.listing_date || '—')}</span></div>
+        <div class="kv-row"><span class="k">Face Value</span><span class="v">${fmtVal(si.face_value, '₹')}</span></div>
+        <div class="kv-row"><span class="k">Market Lot</span><span class="v">${fmtVal(si.market_lot)}</span></div>
+        <div class="kv-row"><span class="k">Industry</span><span class="v">${escapeHtml(si.industry || si.sector || '—')}</span></div>
+      </div>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="subchart-card">
+        <h4>Shareholding Pattern</h4>
+        <div class="share-wrap">
+          <canvas id="shareChart"></canvas>
+          <div class="share-legend">
+            <div class="share-item"><span><span class="share-dot" style="background:var(--bull)"></span>Promoters / Insiders</span><strong>${fmtVal(sh.promoters_pct, '', '%')}</strong></div>
+            <div class="share-item"><span><span class="share-dot" style="background:var(--accent)"></span>Institutions (FII/DII)</span><strong>${fmtVal(sh.institutions_pct, '', '%')}</strong></div>
+            <div class="share-item"><span><span class="share-dot" style="background:var(--neutral)"></span>Public &amp; Others</span><strong>${fmtVal(sh.public_pct, '', '%')}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subchart-card">
+        <h4>Quarterly Financial Results (₹ Cr)</h4>
+        <canvas id="finChart" class="fin-canvas"></canvas>
+      </div>
+    </div>
+
+    ${peers.length ? `
+      <div class="peer-table-wrap">
+        <table class="peer-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Company</th>
+              <th>LTP</th>
+              <th>% Chng</th>
+              <th>Day High</th>
+              <th>Day Low</th>
+              <th>Volume</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${peers.map(pr => {
+              const cls = pr.pct_change > 0 ? 'up' : pr.pct_change < 0 ? 'down' : 'flat';
+              const sign = pr.pct_change > 0 ? '+' : '';
+              return `
+                <tr class="${pr.symbol === term.symbol ? 'current-peer' : ''}" onclick="selectStock('${pr.symbol}')">
+                  <td>${escapeHtml(pr.symbol)}</td>
+                  <td>${escapeHtml(pr.company)}</td>
+                  <td class="${cls}">${fmtVal(pr.ltp, '₹')}</td>
+                  <td class="${cls}">${sign}${Number(pr.pct_change).toFixed(2)}%</td>
+                  <td>${fmtVal(pr.high, '₹')}</td>
+                  <td>${fmtVal(pr.low, '₹')}</td>
+                  <td>${fmtVal(pr.volume)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    ` : ''}
+  `;
+
+  renderTerminalCharts(term);
+}
+
+function renderTerminalCharts(term){
+  const t = getThemeColors();
+  const sh = term.shareholding || {};
+  const shareCanvas = document.getElementById('shareChart');
+  if (shareCanvas){
+    const dpr = window.devicePixelRatio || 1;
+    const size = 150;
+    shareCanvas.width = size * dpr;
+    shareCanvas.height = size * dpr;
+    const ctx = shareCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const slices = [
+      { v: sh.promoters_pct || 0, c: t.bull },
+      { v: sh.institutions_pct || 0, c: t.accent },
+      { v: sh.public_pct || 0, c: t.neutral },
+    ];
+    const total = slices.reduce((a, b) => a + b.v, 0) || 1;
+    let angle = -Math.PI / 2;
+    const cx = size / 2, cy = size / 2, r = 62, inner = 36;
+    slices.forEach(s => {
+      const span = (s.v / total) * Math.PI * 2;
+      if (span <= 0) return;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, angle, angle + span);
+      ctx.arc(cx, cy, inner, angle + span, angle, true);
+      ctx.closePath();
+      ctx.fillStyle = s.c;
+      ctx.fill();
+      angle += span;
+    });
+  }
+
+  const finCanvas = document.getElementById('finChart');
+  const fin = term.financials || [];
+  if (finCanvas){
+    const { ctx, width, height } = prepareCanvas(finCanvas);
+    ctx.clearRect(0, 0, width, height);
+    if (!fin.length){
+      ctx.fillStyle = t.muted;
+      ctx.font = '12px Inter, sans-serif';
+      ctx.fillText('Quarterly financials unavailable for this symbol.', 12, height / 2);
+      return;
+    }
+    const left = 54, right = 14, top = 22, bottom = 26;
+    const pw = width - left - right, ph = height - top - bottom;
+    const vals = fin.flatMap(f => [f.revenue_cr || 0, f.net_profit_cr || 0]);
+    const maxVal = Math.max(...vals, 1);
+
+    ctx.strokeStyle = t.grid;
+    ctx.fillStyle = t.muted;
+    ctx.font = '10.5px Inter, sans-serif';
+    for (let i = 0; i <= 3; i++){
+      const y = top + (ph * i) / 3;
+      ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(width - right, y); ctx.stroke();
+      const lbl = Math.round(maxVal - (maxVal * i) / 3);
+      ctx.fillText(lbl >= 1000 ? `${(lbl / 1000).toFixed(0)}k` : `${lbl}`, 6, y + 4);
+    }
+
+    const slot = pw / fin.length;
+    const bw = Math.min(24, slot * 0.28);
+    fin.forEach((f, idx) => {
+      const cx = left + slot * idx + slot / 2;
+      const rH = ((Math.max(0, f.revenue_cr || 0)) / maxVal) * ph;
+      const pH = ((Math.max(0, f.net_profit_cr || 0)) / maxVal) * ph;
+      ctx.fillStyle = t.accent;
+      ctx.fillRect(cx - bw - 2, height - bottom - rH, bw, rH);
+      ctx.fillStyle = t.bull;
+      ctx.fillRect(cx + 2, height - bottom - pH, bw, pH);
+      ctx.fillStyle = t.muted;
+      ctx.fillText(f.period, cx - 18, height - 8);
+    });
+
+    ctx.fillStyle = t.accent; ctx.fillRect(left, 6, 9, 9);
+    ctx.fillStyle = t.textSoft; ctx.fillText('Revenue', left + 13, 14);
+    ctx.fillStyle = t.bull; ctx.fillRect(left + 72, 6, 9, 9);
+    ctx.fillStyle = t.textSoft; ctx.fillText('Net Profit', left + 85, 14);
+  }
+}
+
 window.addEventListener('resize', () => {
   if (lastPoints) renderCharts(lastPoints);
+  if (lastTerminal) renderTerminalCharts(lastTerminal);
 });
 
 loadStocks();
+setInterval(() => loadStocks(true), 60000);
 </script>
 </body>
 </html>
