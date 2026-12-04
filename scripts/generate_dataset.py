@@ -10,9 +10,16 @@ have API access; every downstream script only depends on the column
 layout, not on where the data came from.
 """
 
+import argparse
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 import numpy as np
 import pandas as pd
+
+from scripts.nse_data import DEFAULT_NSE_STOCKS, fetch_batch_history, load_nse_equities
 
 np.random.seed(42)
 
@@ -94,22 +101,39 @@ def build_ohlcv(symbol_info: dict, dates: pd.DatetimeIndex) -> pd.DataFrame:
 
 
 def main():
-    end_date = pd.Timestamp.today().normalize()
-    all_dates = pd.bdate_range(end=end_date, periods=N_DAYS)  # business days only
-
-    frames = [build_ohlcv(s, all_dates) for s in STOCKS]
-    df = pd.concat(frames, ignore_index=True)
+    parser = argparse.ArgumentParser(description="Generate or fetch StockSense NSE OHLCV dataset")
+    parser.add_argument("--synthetic", action="store_true", help="Force offline synthetic random-walk dataset")
+    parser.add_argument("--period", default="18mo", help="yfinance history period for live NSE fetch")
+    args = parser.parse_args()
 
     os.makedirs("data", exist_ok=True)
     out_path = os.path.join("data", "stock_data.csv")
+
+    source_label = "SYNTHETIC"
+    df = pd.DataFrame()
+    if not args.synthetic:
+        try:
+            load_nse_equities()
+            df = fetch_batch_history(DEFAULT_NSE_STOCKS, period=args.period)
+            if not df.empty:
+                source_label = "REAL NSE (.NS LIVE HISTORY)"
+        except Exception as exc:
+            print(f"Live NSE fetch failed ({exc}); falling back to synthetic dataset.")
+
+    if df.empty:
+        end_date = pd.Timestamp.today().normalize()
+        all_dates = pd.bdate_range(end=end_date, periods=N_DAYS)  # business days only
+        frames = [build_ohlcv(s, all_dates) for s in STOCKS]
+        df = pd.concat(frames, ignore_index=True)
+
     df.to_csv(out_path, index=False)
 
     print("=" * 60)
-    print("STOCKSENSE SYNTHETIC DATASET GENERATION")
+    print(f"STOCKSENSE DATASET GENERATION ({source_label})")
     print("=" * 60)
-    print(f"Stocks generated : {len(STOCKS)}")
-    print(f"Trading days     : {N_DAYS}")
+    print(f"Stocks included  : {df['symbol'].nunique()}")
     print(f"Total rows       : {len(df)}")
+    print(f"Date range       : {df['date'].min()} -> {df['date'].max()}")
     print(f"Saved to         : {out_path}")
     print("=" * 60)
 
