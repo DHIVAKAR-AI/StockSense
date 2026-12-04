@@ -43,6 +43,7 @@ def train():
         n_estimators=300,
         max_depth=6,
         min_samples_leaf=15,
+        class_weight="balanced_subsample",
         random_state=42,
     )
     model.fit(X_train, y_train)

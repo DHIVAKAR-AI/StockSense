@@ -13,9 +13,16 @@ import pandas as pd
 
 from ml.preprocessing import PROCESSED_PATH, FEATURE_COLUMNS
 from ml.train_model import MODEL_PATH
+from scripts.nse_data import fetch_live_quotes
 
 _bundle = None
 _data = None
+
+
+def reload_data():
+    """Clears the cached dataset so newly added/refreshed stocks load immediately."""
+    global _data
+    _data = None
 
 
 def _load():
@@ -35,11 +42,21 @@ def _load():
     return _bundle, _data
 
 
-def list_symbols() -> list[dict]:
+def list_symbols(live: bool = True, force_refresh: bool = False) -> list[dict]:
     _, data = _load()
     latest = data.sort_values("date").groupby("symbol").tail(1).copy()
     latest["daily_return"] = latest["daily_return"].fillna(0.0)
-    return latest[["symbol", "company", "sector", "close", "date", "daily_return"]].to_dict(orient="records")
+    rows = latest[["symbol", "company", "sector", "close", "date", "daily_return"]].to_dict(orient="records")
+
+    if live and rows:
+        quotes = fetch_live_quotes([r["symbol"] for r in rows], force=force_refresh)
+        for row in rows:
+            q = quotes.get(str(row["symbol"]).upper())
+            if q:
+                row["close"] = q["close"]
+                row["daily_return"] = q["daily_return"]
+                row["date"] = q["date"]
+    return rows
 
 
 def get_latest_row(symbol: str) -> pd.Series:
