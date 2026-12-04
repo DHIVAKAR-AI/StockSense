@@ -8,27 +8,6 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg: #090b0f;
-    --bg-glow: #101828;
-    --ticker-bg: #0c0f15;
-    --panel: #10141b;
-    --panel-2: #151a22;
-    --line: #232a35;
-    --text: #e7ecf3;
-    --text-soft: #d7dee8;
-    --muted: #7c8798;
-    --bull: #35d68f;
-    --bear: #ff5c6a;
-    --neutral: #f2b544;
-    --accent: #4fa3ff;
-    --accent-fg: #06121f;
-    --accent-fill: rgba(79,163,255,0.08);
-    --bar-fill: rgba(79,163,255,0.55);
-    --chart-grid: rgba(124, 135, 152, 0.2);
-    --chart-axis: rgba(124, 135, 152, 0.5);
-    --scheme: dark;
-  }
-  :root[data-theme="light"]{
     --bg: #f4f6fa;
     --bg-glow: #e4ecf8;
     --ticker-bg: #ffffff;
@@ -48,6 +27,27 @@
     --chart-grid: rgba(91, 103, 122, 0.18);
     --chart-axis: rgba(91, 103, 122, 0.45);
     --scheme: light;
+  }
+  :root[data-theme="dark"]{
+    --bg: #090b0f;
+    --bg-glow: #101828;
+    --ticker-bg: #0c0f15;
+    --panel: #10141b;
+    --panel-2: #151a22;
+    --line: #232a35;
+    --text: #e7ecf3;
+    --text-soft: #d7dee8;
+    --muted: #7c8798;
+    --bull: #35d68f;
+    --bear: #ff5c6a;
+    --neutral: #f2b544;
+    --accent: #4fa3ff;
+    --accent-fg: #06121f;
+    --accent-fill: rgba(79,163,255,0.08);
+    --bar-fill: rgba(79,163,255,0.55);
+    --chart-grid: rgba(124, 135, 152, 0.2);
+    --chart-axis: rgba(124, 135, 152, 0.5);
+    --scheme: dark;
   }
   *{ box-sizing: border-box; }
   html,body{ margin:0; padding:0; }
@@ -244,8 +244,8 @@
     font-family:'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--muted);
     text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
   }
-  .chart-card canvas{ max-height: 240px; }
-  .chart-card.volume canvas{ max-height: 110px; }
+  .chart-card canvas{ display: block; width: 100%; height: 240px; }
+  .chart-card.volume canvas{ height: 130px; }
 
   /* ---------- confidence gauge ---------- */
   .gauge-label{
@@ -331,8 +331,8 @@
         <span class="tag">trend terminal</span>
       </div>
       <button class="theme-toggle" id="themeToggle" type="button" onclick="toggleTheme()" aria-label="Toggle light or dark mode">
-        <span id="themeIcon">☀️</span>
-        <span id="themeLabel">Light Mode</span>
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark Mode</span>
       </button>
     </div>
     <p class="sub">Historical price patterns run through a Random Forest classifier, translated into a plain-language investment insight — not a promise, a probability.</p>
@@ -376,27 +376,29 @@ function getThemeColors(){
   };
 }
 
-function applyTheme(theme){
-  const isLight = theme === 'light';
-  if (isLight){
-    document.documentElement.setAttribute('data-theme', 'light');
+function applyTheme(theme, persist = false){
+  const isDark = theme === 'dark';
+  if (isDark){
+    document.documentElement.setAttribute('data-theme', 'dark');
   } else {
     document.documentElement.removeAttribute('data-theme');
   }
-  localStorage.setItem('stocksense-theme', isLight ? 'light' : 'dark');
+  if (persist){
+    localStorage.setItem('stocksense-user-theme', isDark ? 'dark' : 'light');
+  }
   const icon = document.getElementById('themeIcon');
   const label = document.getElementById('themeLabel');
-  if (icon) icon.textContent = isLight ? '🌙' : '☀️';
-  if (label) label.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+  if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+  if (label) label.textContent = isDark ? 'Light Mode' : 'Dark Mode';
   if (lastPoints) renderCharts(lastPoints);
 }
 
 function toggleTheme(){
-  const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-  applyTheme(current === 'light' ? 'dark' : 'light');
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark', true);
 }
 
-applyTheme(localStorage.getItem('stocksense-theme') || 'dark');
+applyTheme(localStorage.getItem('stocksense-user-theme') || 'light');
 
 async function loadStocks(){
   const res = await fetch(`${API}/stocks`);
@@ -609,9 +611,9 @@ function prepareCanvas(canvas) {
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
   const width = Math.max(rect.width || 400, 320);
-  const height = Math.max(rect.height || 220, 180);
-  canvas.width = width * dpr;
-  canvas.height = height * dpr;
+  const height = Math.max(rect.height || 220, 100);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, width, height };
@@ -697,7 +699,7 @@ function drawLineChart(canvasId, labels, datasets, title) {
   }
 
   const legendY = 12;
-  const legendX = width - 150;
+  const legendX = Math.max(left, width - right - 210);
   const legendItems = [
     { label: 'Close', color: t.accent },
     { label: 'SMA5', color: t.bull },
@@ -705,7 +707,7 @@ function drawLineChart(canvasId, labels, datasets, title) {
   ];
 
   legendItems.forEach((item, index) => {
-    const x = legendX + (index * 78);
+    const x = legendX + (index * 70);
     ctx.fillStyle = item.color;
     ctx.fillRect(x, legendY, 10, 2);
     ctx.fillStyle = t.textSoft;
@@ -718,9 +720,9 @@ function drawBarChart(canvasId, labels, values) {
   const canvas = document.getElementById(canvasId);
   if (!canvas) return;
   const { ctx, width, height } = prepareCanvas(canvas);
-  const left = 30;
-  const right = 10;
-  const top = 18;
+  const left = 46;
+  const right = 18;
+  const top = 14;
   const bottom = 24;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
@@ -738,9 +740,15 @@ function drawBarChart(canvasId, labels, values) {
     ctx.moveTo(left, y);
     ctx.lineTo(width - right, y);
     ctx.stroke();
+
+    const value = max - (max * i) / 4;
+    const label = value >= 1_000_000 ? `${(value / 1_000_000).toFixed(1)}M`
+      : value >= 1_000 ? `${Math.round(value / 1_000)}K`
+      : `${Math.round(value)}`;
+    ctx.fillText(label, 6, y + 4);
   }
 
-  const barWidth = Math.max(2, plotWidth / Math.max(values.length, 1) * 0.7);
+  const barWidth = Math.max(1, plotWidth / Math.max(values.length, 1) * 0.7);
   values.forEach((value, index) => {
     const x = left + (index * plotWidth) / values.length + (plotWidth / values.length - barWidth) / 2;
     const barHeight = (value / max) * plotHeight;
@@ -817,6 +825,10 @@ function escapeHtml(str){
   d.innerText = str;
   return d.innerHTML;
 }
+
+window.addEventListener('resize', () => {
+  if (lastPoints) renderCharts(lastPoints);
+});
 
 loadStocks();
 </script>
